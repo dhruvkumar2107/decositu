@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "@/components/providers/SessionProvider";
 import { toast } from "sonner";
 
 export function ProfileForm({
@@ -14,6 +15,7 @@ export function ProfileForm({
   initialPhone: string;
 }) {
   const router = useRouter();
+  const { refresh: refreshSession } = useSession();
   const [name, setName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
   const [error, setError] = useState("");
@@ -32,6 +34,7 @@ export function ProfileForm({
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error || "Unable to update your details.");
       toast.success("Your details have been updated.");
+      void refreshSession();
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to update your details.");

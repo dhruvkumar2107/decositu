@@ -17,7 +17,7 @@ import {
 import { Logo } from "@/components/ui/Logo";
 import { SearchModal } from "@/components/layout/SearchModal";
 import { useStore } from "@/components/providers/StoreProvider";
-import type { SessionUser } from "@/lib/auth";
+import { useSession } from "@/components/providers/SessionProvider";
 import { cn, formatPrice } from "@/lib/utils";
 
 type NavCategory = {
@@ -39,20 +39,19 @@ const primaryLinks = [
 
 export function Header({
   categories,
-  user,
   shippingThreshold,
   returnWindow,
   logoSrc,
   menuImage = "/images/dohar-02.jpg",
 }: {
   categories: NavCategory[];
-  user: SessionUser | null;
   shippingThreshold: number;
   returnWindow: number;
   logoSrc?: string;
   menuImage?: string;
 }) {
   const pathname = usePathname();
+  const { user } = useSession();
   const { cartCount, wishlistCount, isReady } = useStore();
   const [megaOpen, setMegaOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -139,6 +138,7 @@ export function Header({
           {user?.role === "ADMIN" && (
             <Link
               href="/admin"
+              prefetch={false}
               className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-charcoal hover:text-ivory"
             >
               Admin studio
@@ -154,6 +154,7 @@ export function Header({
           </button>
           <Link
             href={user ? "/account" : "/login"}
+            prefetch={false}
             className="hidden h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-cream sm:inline-flex"
             aria-label={user ? "Your account" : "Sign in"}
           >
@@ -317,13 +318,14 @@ export function Header({
               {user?.role === "ADMIN" && (
                 <Link
                   href="/admin"
+                  prefetch={false}
                   onClick={() => setMobileOpen(false)}
                   className="mb-4 flex items-center justify-between rounded border border-olive/30 bg-olive/10 px-3.5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-olive"
                 >
                   Admin studio <span>→</span>
                 </Link>
               )}
-              <Link href={user ? "/account" : "/login"} className="flex items-center gap-3 text-sm">
+              <Link href={user ? "/account" : "/login"} prefetch={false} className="flex items-center gap-3 text-sm">
                 <UserRound size={18} strokeWidth={1.4} />
                 {user ? `Hello, ${user.name.split(" ")[0]}` : "Sign in or create an account"}
               </Link>

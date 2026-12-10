@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
+import { SESSION_COOKIE, SESSION_HINT_COOKIE } from "@/lib/session-cookie";
 
-const SESSION_COOKIE = "decoritu_session";
 const SESSION_DAYS = 30;
 
 export type SessionUser = {
@@ -50,6 +50,12 @@ export async function createSession(userId: string, meta?: { userAgent?: string;
     path: "/",
     expires: expiresAt,
   });
+  store.set(SESSION_HINT_COOKIE, "1", {
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: expiresAt,
+  });
 
   return { token, expiresAt };
 }
@@ -61,6 +67,7 @@ export async function destroySession() {
     await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
   }
   store.delete(SESSION_COOKIE);
+  store.delete(SESSION_HINT_COOKIE);
 }
 
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {

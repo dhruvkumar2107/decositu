@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import { useSession } from "@/components/providers/SessionProvider";
 
 export function RegisterForm({ next }: { next: string }) {
   const router = useRouter();
+  const { refresh: refreshSession } = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,6 +40,7 @@ export function RegisterForm({ next }: { next: string }) {
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error || "Unable to create your account.");
+      await refreshSession();
       router.replace(next || "/account");
       router.refresh();
     } catch (caught) {

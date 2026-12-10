@@ -174,7 +174,7 @@ export function CartView({
             <span className="text-[0.7rem] font-semibold uppercase tracking-[0.13em]">Estimated total</span>
             <span className="font-display text-3xl">{formatPrice(subtotal + shipping)}</span>
           </div>
-          <Link href="/checkout" className="btn btn-primary w-full">
+          <Link href="/checkout" prefetch={false} className="btn btn-primary w-full">
             Proceed to checkout <ArrowRight size={14} />
           </Link>
           <p className="mt-3 text-center text-[0.62rem] leading-5 text-muted">

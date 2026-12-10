@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
 import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/lib/products";
-import { getCurrentUser } from "@/lib/auth";
 import { getSettings, shippingConfig } from "@/lib/settings";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { PurchasePanel } from "@/components/product/PurchasePanel";
@@ -16,7 +14,12 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
-export const revalidate = 60;
+export const revalidate = 300;
+
+// Nothing is prerendered at build time; each page is generated on its first visit, then cached.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -53,25 +56,13 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [product, user, settings] = await Promise.all([
-    getProductBySlug(slug),
-    getCurrentUser(),
-    getSettings(),
-  ]);
+  const [product, settings] = await Promise.all([getProductBySlug(slug), getSettings()]);
   if (!product) notFound();
 
   const shipping = shippingConfig(settings);
   const returnWindow = Number(settings.returnWindow) || 7;
 
-  const [related, existingReview] = await Promise.all([
-    getRelatedProducts(product.id, product.categoryId, 4),
-    user
-      ? prisma.review.findUnique({
-          where: { productId_userId: { productId: product.id, userId: user.id } },
-          select: { status: true },
-        })
-      : Promise.resolve(null),
-  ]);
+  const related = await getRelatedProducts(product.id, product.categoryId, 4);
 
   const galleryImages = [
     ...product.images,
@@ -179,11 +170,7 @@ export default async function ProductPage({
         </div>
       </section>
 
-      <ReviewSection
-        product={product}
-        currentUser={user ? { name: user.name, email: user.email } : null}
-        existingStatus={existingReview?.status ?? null}
-      />
+      <ReviewSection product={product} />
 
       {related.length > 0 && (
         <section className="border-t border-line py-16 md:py-24">

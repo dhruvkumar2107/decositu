@@ -10,6 +10,7 @@ import {
   Truck,
 } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { buildFallback } from "@/lib/build-fallback";
 import { getSettings, shippingConfig, siteImage } from "@/lib/settings";
 import {
   getBestsellers,
@@ -27,19 +28,19 @@ import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import { VisitStore } from "@/components/content/VisitStore";
 import { formatPrice } from "@/lib/utils";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function HomePage() {
   const [settings, categories, bestsellers, newArrivals, bedding, dohars, cushions, rugs, reviews] =
     await Promise.all([
       getSettings(),
-      getCategories(),
-      getBestsellers(4),
-      getNewArrivals(4),
-      getProductsByCategorySlug("bedding", 3),
-      getProductsByCategorySlug("dohars", 3),
-      getProductsByCategorySlug("cushions", 2),
-      getProductsByCategorySlug("rugs", 2),
+      getCategories().catch((error) => buildFallback(error, [])),
+      getBestsellers(4).catch((error) => buildFallback(error, [])),
+      getNewArrivals(4).catch((error) => buildFallback(error, [])),
+      getProductsByCategorySlug("bedding", 3).catch((error) => buildFallback(error, [])),
+      getProductsByCategorySlug("dohars", 3).catch((error) => buildFallback(error, [])),
+      getProductsByCategorySlug("cushions", 2).catch((error) => buildFallback(error, [])),
+      getProductsByCategorySlug("rugs", 2).catch((error) => buildFallback(error, [])),
       prisma.review
         .findMany({
           where: { status: "APPROVED" },
@@ -50,7 +51,7 @@ export default async function HomePage() {
           orderBy: { createdAt: "desc" },
           take: 3,
         })
-        .catch(() => []),
+        .catch((error) => buildFallback(error, [])),
     ]);
 
   const bySlug = new Map(categories.map((category) => [category.slug, category]));

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, hashToken } from "@/lib/auth";
@@ -66,6 +67,13 @@ export async function POST(
       },
     });
   });
+
+  // Stock was returned, so refresh the cached product pages.
+  const products = await prisma.product.findMany({
+    where: { id: { in: order.items.flatMap((item) => item.productId ?? []) } },
+    select: { slug: true },
+  });
+  for (const product of products) revalidatePath(`/products/${product.slug}`);
 
   return NextResponse.json({ ok: true });
 }

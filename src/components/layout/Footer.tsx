@@ -94,7 +94,12 @@ export function Footer({
                 ["Terms", "/terms"],
               ].map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="transition-colors hover:text-ivory">
+                  <Link
+                    href={href}
+                    // Account and admin pages are per-user; prefetching them would run a function.
+                    prefetch={href.startsWith("/account") || href.startsWith("/admin") ? false : undefined}
+                    className="transition-colors hover:text-ivory"
+                  >
                     {label}
                   </Link>
                 </li>

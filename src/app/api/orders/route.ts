@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { prisma } from "@/lib/db";
@@ -190,6 +191,9 @@ export async function POST(request: Request) {
         include: { items: true },
       });
     });
+
+    // Stock changed, so refresh the cached product pages.
+    for (const line of lines) revalidatePath(`/products/${line.variant.product.slug}`);
 
     if (input.paymentMethod === "COD") {
       await sendEmail({

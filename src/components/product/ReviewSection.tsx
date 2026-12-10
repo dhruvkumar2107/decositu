@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, MessageSquare, ShieldCheck } from "lucide-react";
@@ -8,22 +8,40 @@ import { toast } from "sonner";
 import type { ProductDetailData } from "@/lib/products";
 import { Stars, StarPicker } from "@/components/ui/Stars";
 import { formatDate } from "@/lib/utils";
+import { useSession } from "@/components/providers/SessionProvider";
 
-export function ReviewSection({
-  product,
-  currentUser,
-  existingStatus,
-}: {
-  product: ProductDetailData;
-  currentUser: { name: string; email: string } | null;
-  existingStatus: string | null;
-}) {
+export function ReviewSection({ product }: { product: ProductDetailData }) {
   const pathname = usePathname();
+  const { user, isLoading } = useSession();
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(existingStatus !== null);
+  const [submitted, setSubmitted] = useState(false);
+  const [checkedFor, setCheckedFor] = useState<string | null>(null);
+  const userId = user?.id;
+  const checking = isLoading || Boolean(userId && checkedFor !== userId);
+
+  // The page is cached for everyone, so ask whether this user has already reviewed the piece.
+  useEffect(() => {
+    setSubmitted(false);
+    if (!userId) return;
+    const controller = new AbortController();
+    fetch(`/api/reviews?productId=${encodeURIComponent(product.id)}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { status: string | null } | null) => {
+        if (data?.status) setSubmitted(true);
+        setCheckedFor(userId);
+      })
+      .catch(() => {
+        // The form still works; the server rejects duplicate reviews.
+        if (!controller.signal.aborted) setCheckedFor(userId);
+      });
+    return () => controller.abort();
+  }, [userId, product.id]);
 
   const distribution = [5, 4, 3, 2, 1].map((star) => ({
     star,
@@ -144,7 +162,9 @@ export function ReviewSection({
 
             <div className="mt-10 border border-line bg-ivory p-6 sm:p-8">
               <p className="eyebrow text-muted">Write a review</p>
-              {!currentUser ? (
+              {checking ? (
+                <div className="skeleton mt-4 h-24" role="status" aria-label="Loading review form" />
+              ) : !user ? (
                 <div className="mt-4">
                   <h3 className="font-display text-2xl">Share your experience.</h3>
                   <p className="mt-2 text-sm leading-6 text-muted">
@@ -152,6 +172,7 @@ export function ReviewSection({
                   </p>
                   <Link
                     href={`/login?next=${encodeURIComponent(`${pathname}#reviews`)}`}
+                    prefetch={false}
                     className="btn btn-primary mt-5"
                   >
                     Sign in to review

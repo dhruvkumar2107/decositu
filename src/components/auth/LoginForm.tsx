@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import { useSession } from "@/components/providers/SessionProvider";
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
+  const { refresh: refreshSession } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,6 +27,7 @@ export function LoginForm({ next }: { next: string }) {
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error || "Unable to sign in.");
+      await refreshSession();
       router.replace(next || "/account");
       router.refresh();
     } catch (caught) {

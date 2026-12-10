@@ -13,7 +13,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       "Content-Type": asset.mimeType,
       "Content-Length": String(asset.data.length),
       // Asset ids are never reused, so the bytes behind a URL never change.
-      "Cache-Control": "public, max-age=31536000, immutable",
+      // s-maxage lets the CDN answer repeat requests without running this function.
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "X-Content-Type-Options": "nosniff",
     },

@@ -12,6 +12,7 @@ import {
   Star,
 } from "lucide-react";
 import { cn, initials } from "@/lib/utils";
+import { useSession } from "@/components/providers/SessionProvider";
 
 const links = [
   { href: "/account", label: "Overview", icon: LayoutDashboard },
@@ -29,9 +30,11 @@ export function AccountNav({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { refresh: refreshSession } = useSession();
 
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST" });
+    await refreshSession();
     router.push("/");
     router.refresh();
   }

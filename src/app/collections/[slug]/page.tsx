@@ -7,7 +7,12 @@ import { formatPrice } from "@/lib/utils";
 import { CatalogClient } from "@/components/shop/CatalogClient";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
-export const revalidate = 60;
+export const revalidate = 300;
+
+// Nothing is prerendered at build time; each page is generated on its first visit, then cached.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,

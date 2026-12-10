@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { prisma } from "@/lib/db";
+import { buildFallback } from "@/lib/build-fallback";
 import { siteImageDefaults, type SiteImageKey } from "@/lib/site-images";
 
 const defaults: Record<string, string> = {
@@ -25,8 +26,8 @@ export const getSettings = cache(async (): Promise<Record<string, string>> => {
       ...defaults,
       ...Object.fromEntries(rows.filter((row) => row.value).map((row) => [row.key, row.value])),
     };
-  } catch {
-    return defaults;
+  } catch (error) {
+    return buildFallback(error, defaults);
   }
 });
 

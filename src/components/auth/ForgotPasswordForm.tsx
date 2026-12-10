@@ -78,7 +78,7 @@ export function ForgotPasswordForm() {
         </form>
       )}
 
-      <Link href="/login" className="mt-7 inline-flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted hover:text-ink">
+      <Link href="/login" prefetch={false} className="mt-7 inline-flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted hover:text-ink">
         <ArrowLeft size={14} /> Back to sign in
       </Link>
     </>

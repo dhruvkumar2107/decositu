@@ -6,6 +6,25 @@ import { apiError, parseJson } from "@/lib/api";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { reviewSchema } from "@/lib/validators";
 
+/** Whether the signed-in user has already reviewed a product. */
+export async function GET(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return apiError("Please sign in to write a review.", 401);
+
+  const productId = new URL(request.url).searchParams.get("productId");
+  if (!productId) return apiError("Product not found.", 404);
+
+  const review = await prisma.review.findUnique({
+    where: { productId_userId: { productId, userId: user.id } },
+    select: { status: true },
+  });
+
+  return NextResponse.json(
+    { status: review?.status ?? null },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return apiError("Please sign in to write a review.", 401);

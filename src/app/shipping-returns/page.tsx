@@ -172,7 +172,7 @@ export default async function ShippingReturnsPage() {
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="/contact" className="btn btn-primary">Contact care <ArrowRight size={14} /></Link>
-                <Link href="/account/orders" className="btn btn-outline">Track an order</Link>
+                <Link href="/account/orders" prefetch={false} className="btn btn-outline">Track an order</Link>
               </div>
             </div>
           </div>

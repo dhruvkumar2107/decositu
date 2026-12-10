@@ -21,6 +21,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Sessions created before the readable "signed in" marker existed get it on their next
+        // page view. Applied by the router, so it costs no function time. See src/lib/session-cookie.ts.
+        source: "/((?!api/|_next/|images/).*)",
+        has: [{ type: "cookie", key: "decoritu_session" }],
+        headers: [
+          { key: "Set-Cookie", value: "decoritu_signed_in=1; Path=/; Max-Age=2592000; SameSite=Lax" },
+        ],
+      },
+      {
         source: "/images/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },

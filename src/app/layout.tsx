@@ -8,7 +8,8 @@ import { Footer } from "@/components/layout/Footer";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { StoreProvider } from "@/components/providers/StoreProvider";
-import { getCurrentUser } from "@/lib/auth";
+import { SessionProvider } from "@/components/providers/SessionProvider";
+import { buildFallback } from "@/lib/build-fallback";
 import { getCategories } from "@/lib/products";
 import { getSettings, isDemoMode, shippingConfig, siteImage } from "@/lib/settings";
 
@@ -49,6 +50,10 @@ const baseMetadata: Metadata = {
   },
 };
 
+// Public pages are cached and regenerated at most every 5 minutes; admin edits revalidate them
+// immediately. Do not read cookies or headers here: that would render every page on every request.
+export const revalidate = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   const shareImage = siteImage(await getSettings(), "img.socialShare");
   return {
@@ -69,10 +74,9 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [categories, settings, user] = await Promise.all([
-    getCategories().catch(() => []),
+  const [categories, settings] = await Promise.all([
+    getCategories().catch((error) => buildFallback(error, [])),
     getSettings(),
-    getCurrentUser(),
   ]);
 
   const navCategories = categories.map((category) => ({
@@ -97,6 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
+        <SessionProvider>
         <StoreProvider>
           <AnnouncementBar
             primary={settings.announcement}
@@ -104,7 +109,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           />
           <Header
             categories={navCategories}
-            user={user}
             shippingThreshold={shipping.threshold}
             returnWindow={Number(settings.returnWindow) || 7}
             logoSrc={siteImage(settings, "img.logo")}
@@ -127,6 +131,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }}
           />
         </StoreProvider>
+        </SessionProvider>
       </body>
     </html>
   );
